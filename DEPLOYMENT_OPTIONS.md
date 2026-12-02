@@ -1,7 +1,8 @@
 # Deployment options
 
-Any host that runs a long-lived Python process with WebSockets works. Note that `/master` has no password, so avoid exposing the game publicly for longer than the event. Set these environment variables:
+Any host that runs a long-lived Python process with WebSockets works. Set these environment variables:
 
+- `MASTER_KEY`: the password for `/master?key=…`. Without it a random key is generated and you have to find it in the server log.
 - `PUBLIC_URL`: the public address, so the QR code on the big screen points to the right place.
 - `FLASK_ENV=production`
 
@@ -10,6 +11,7 @@ The game keeps its state in memory and in `DATA_DIR`. Run a **single instance** 
 ## Railway.app
 1. Push the code to GitHub and create a project from the repo.
 2. Start command: `python server.py`; Railway provides `PORT`.
+3. Under **Variables**, add `MASTER_KEY` (and `PUBLIC_URL` with your Railway domain), then open `https://<domain>/master?key=<MASTER_KEY>`.
 
 ## Render.com
 1. Create a new Web Service from the repo.
@@ -18,7 +20,7 @@ The game keeps its state in memory and in `DATA_DIR`. Run a **single instance** 
 ## Docker / Azure Container Apps / Web App for Containers
 ```bash
 docker build -t iron-keys .
-docker run -p 5000:5000 -e PUBLIC_URL=https://keys.example.com iron-keys
+docker run -p 5000:5000 -e MASTER_KEY=secret -e PUBLIC_URL=https://keys.example.com iron-keys
 ```
 Mount a volume on `/app/data` to keep the Hall of Champions between restarts.
 

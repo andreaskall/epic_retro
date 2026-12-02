@@ -7,7 +7,10 @@ applyPrefs();
 new Stage();
 const socket = io();
 
-const M = { snap: null, players: [], alerts: [], phase: 'lobby', roundNo: 0 };
+const M = {
+    key: new URLSearchParams(location.search).get('key') || localStorage.getItem('ik_master_key') || '',
+    snap: null, players: [], alerts: [], phase: 'lobby', roundNo: 0,
+};
 
 const PHASES = { lobby: 'LOBBY', countdown: 'COUNTDOWN', playing: 'FIGHT!', wager: 'BETTING', results: 'ROUND RESULTS', gameover: 'GAME OVER' };
 const FLAGS = { paste: 'tried to paste', burst: 'burst input (paste/macro?)', speed: '> 200 WPM', rhythm: 'robotic key rhythm' };
@@ -26,23 +29,47 @@ const TOGGLES = {
 };
 
 function refresh() {
-    socket.emit('join_master');
+    if (M.key) socket.emit('join_master', { key: M.key });
 }
 
 socket.on('connect', () => {
     $('#conn-banner').classList.add('hidden');
     syncClock(socket);
-    refresh();
+    if (M.key) refresh();
+    else showGate();
 });
 socket.on('disconnect', () => $('#conn-banner').classList.remove('hidden'));
 
+function showGate(error = '') {
+    $('#m-gate').classList.remove('hidden');
+    $('#m-main').classList.add('hidden');
+    $('#m-gate-error').textContent = error;
+    $('#m-key').focus();
+}
+
+function unlock() {
+    M.key = $('#m-key').value.trim();
+    refresh();
+}
+$('#m-key-btn').addEventListener('click', unlock);
+$('#m-key').addEventListener('keydown', (e) => { if (e.key === 'Enter') unlock(); });
+
+socket.on('master_denied', () => {
+    localStorage.removeItem('ik_master_key');
+    M.key = '';
+    showGate('Wrong master key.');
+});
+
 socket.on('master_state', (snap) => {
+    localStorage.setItem('ik_master_key', M.key);
+    if (new URLSearchParams(location.search).has('key')) history.replaceState(null, '', location.pathname);
     roughSync(snap.server_now);
     M.snap = snap;
     M.players = snap.players_detail;
     M.alerts = snap.alerts;
     M.phase = snap.phase;
     M.roundNo = snap.round_no;
+    $('#m-gate').classList.add('hidden');
     $('#m-main').classList.remove('hidden');
     $('#m-url').textContent = snap.join_url;
     renderAll();

@@ -22,6 +22,16 @@
             </div>
         </header>
 
+        <div id="m-gate" class="panel m-gate hidden">
+            <h3>ENTER MASTER KEY</h3>
+            <p>The key is printed in the server console (<code>/master?key=…</code>) or set with the <code>MASTER_KEY</code> environment variable.</p>
+            <div class="m-gate-row">
+                <input id="m-key" type="text" autocomplete="off" placeholder="master key">
+                <button id="m-key-btn" class="btn btn-small" type="button"><span>UNLOCK</span></button>
+            </div>
+            <div id="m-gate-error" class="form-error"></div>
+        </div>
+
         <div id="m-main" class="hidden">
             <div class="panel m-status">
                 <div class="m-status-info">

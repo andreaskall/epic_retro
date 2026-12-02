@@ -9,6 +9,7 @@ import os
 import secrets
 import socket
 import time
+from functools import wraps
 from urllib.parse import urlparse
 
 import qrcode
@@ -32,10 +33,12 @@ app.config['TEMPLATES_AUTO_RELOAD'] = not PRODUCTION
 socketio = SocketIO(app, cors_allowed_origins=os.getenv('CORS_ORIGINS', '*'),
                     logger=SOCKET_DEBUG, engineio_logger=SOCKET_DEBUG)
 
+MASTER_KEY = os.getenv('MASTER_KEY') or secrets.token_urlsafe(6)
 DATA_DIR = os.getenv('DATA_DIR', os.path.join(BASE_DIR, 'data'))
 TICK_SECONDS = 0.25
 
 game = Game(lambda event, data, to=None: socketio.emit(event, data, to=to), data_dir=DATA_DIR)
+master_sids = set()
 _ticker = {'started': False}
 
 
@@ -75,6 +78,16 @@ def ensure_ticker():
             socketio.sleep(TICK_SECONDS)
 
     socketio.start_background_task(run)
+
+
+def master_only(handler):
+    @wraps(handler)
+    def wrapper(*args, **kwargs):
+        if request.sid not in master_sids:
+            socketio.emit('error_msg', {'message': 'Game master only'}, to=request.sid)
+            return None
+        return handler(*args, **kwargs)
+    return wrapper
 
 
 def reply(error):
@@ -131,6 +144,7 @@ def on_connect(auth=None):
 
 @socketio.on('disconnect')
 def on_disconnect(*_args):
+    master_sids.discard(request.sid)
     game.disconnect(request.sid)
 
 
@@ -154,7 +168,11 @@ def on_join(data=None):
 
 
 @socketio.on('join_master')
-def on_join_master(_data=None):
+def on_join_master(data=None):
+    if not secrets.compare_digest(str(payload(data).get('key', '')), MASTER_KEY):
+        socketio.emit('master_denied', {}, to=request.sid)
+        return
+    master_sids.add(request.sid)
     join_room('masters')
     game.master_join(request.sid)
 
@@ -203,31 +221,37 @@ def on_practice_snippet(_data=None):
 
 
 @socketio.on('update_settings')
+@master_only
 def on_update_settings(data=None):
     reply(game.update_settings(payload(data)))
 
 
 @socketio.on('start_game')
+@master_only
 def on_start_game(_data=None):
     reply(game.start_game())
 
 
 @socketio.on('next_round')
+@master_only
 def on_next_round(_data=None):
     reply(game.next_round())
 
 
 @socketio.on('end_round')
+@master_only
 def on_end_round(_data=None):
     reply(game.end_round())
 
 
 @socketio.on('reset_game')
+@master_only
 def on_reset_game(_data=None):
     reply(game.reset())
 
 
 @socketio.on('kick')
+@master_only
 def on_kick(data=None):
     reply(game.kick(payload(data).get('pid')))
 
@@ -238,6 +262,6 @@ if __name__ == '__main__':
     print('\n  IRON KEYS - The Code Typing Tournament')
     print(f'  Fighters join:  {base}/')
     print(f'  Big screen:     {base}/arena')
-    print(f'  Game master:    {base}/master\n')
+    print(f'  Game master:    {base}/master?key={MASTER_KEY}\n')
     socketio.run(app, host='0.0.0.0', port=port, debug=False, use_reloader=False,
                  allow_unsafe_werkzeug=True)

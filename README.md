@@ -18,9 +18,9 @@ The server prints three URLs:
 |---|---|---|
 | Fighters | `http://<your-ip>:5000/` | Pick a fighter, train while waiting, fight |
 | Big screen | `http://<your-ip>:5000/arena` | For the projector: QR code to join, live race, banners, results, podium. Click once to enable sound. |
-| Game master | `http://<your-ip>:5000/master` | Settings, start, next round (with confirm), end round, kick, cheat alerts |
+| Game master | `http://<your-ip>:5000/master?key=<key>` | Settings, start, next round (with confirm), end round, kick, cheat alerts |
 
-The master view is open to anyone who knows the URL, so only share the player link.
+The master key is random on every start unless you set `MASTER_KEY`. The master page remembers it, so you only need `?key=` once.
 
 ## Scoring
 
@@ -100,6 +100,7 @@ Special rounds live in `snippets/specials.json`. In bug-fix entries, `code` (bug
 | Variable | Default | Purpose |
 |---|---|---|
 | `PORT` | `5000` | HTTP port |
+| `MASTER_KEY` | random | Key for `/master` (set it in your host's variables, e.g. Railway) |
 | `PUBLIC_URL` | auto (LAN IP) | URL shown in the QR code, e.g. when behind a proxy |
 | `DATA_DIR` | `./data` | Saved game state and Hall of Champions. The game survives a server restart, and fighters reconnect automatically. |
 | `SECRET_KEY` | random | Flask secret |
@@ -111,7 +112,7 @@ Special rounds live in `snippets/specials.json`. In bug-fix entries, `code` (bug
 2. Run a load test with bots:
    - `pip install -r requirements-dev.txt`
    - `python tools/bots.py --bots 20`
-   - To have a bot master run a whole tournament: `python tools/bots.py --bots 8 --drive --rounds 5`
+   - To have a bot master run a whole tournament: `python tools/bots.py --bots 8 --drive <MASTER_KEY> --rounds 5`
 3. Let people join with the QR code and warm up in training mode.
 4. In `/master`, pick settings, press **START**, and use **NEXT ROUND** (with a confirm) when everyone has seen the scoreboard.
 

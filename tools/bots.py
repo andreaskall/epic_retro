@@ -1,7 +1,7 @@
 """Load test / demo bots for IRON KEYS.
 
     python tools/bots.py --bots 20                       # 20 fighters join and play
-    python tools/bots.py --bots 8 --drive                # ...and a bot master runs the whole game
+    python tools/bots.py --bots 8 --drive <MASTER_KEY>   # ...and a bot master runs the whole game
 
 Requires ``pip install "python-socketio[client]"``.
 """
@@ -74,7 +74,7 @@ class Bot:
             self.sio.emit('submit', {'typed': typed, 'stats': {'backspaces': backspaces, 'keys': len(typed), 'cv': 0.4}})
 
 
-def drive(url, pause, settings):
+def drive(url, key, pause, settings):
     master = socketio.Client()
     done = threading.Event()
 
@@ -88,9 +88,10 @@ def drive(url, pause, settings):
     master.on('game_over', lambda d: (print('FINAL:', [(e['name'], e['score']) for e in d['leaderboard'][:5]]),
                                       print('AWARDS:', [a['title'] + ': ' + a['name'] for a in d['awards']]),
                                       done.set()))
+    master.on('master_denied', lambda d: (print('Wrong master key'), done.set()))
     master.on('error_msg', lambda d: print('[master]', d['message']))
     master.connect(url, transports=['websocket'])
-    master.emit('join_master')
+    master.emit('join_master', {'key': key})
     time.sleep(0.5)
     if settings:
         master.emit('update_settings', settings)
@@ -107,7 +108,7 @@ def main():
     parser.add_argument('--wpm-min', type=int, default=35)
     parser.add_argument('--wpm-max', type=int, default=110)
     parser.add_argument('--error-rate', type=float, default=0.03)
-    parser.add_argument('--drive', action='store_true', help='also act as game master and run a full game')
+    parser.add_argument('--drive', metavar='MASTER_KEY', help='also act as game master and run a full game')
     parser.add_argument('--pause', type=float, default=3.0, help='seconds between rounds when driving')
     parser.add_argument('--rounds', type=int, help='rounds to play when driving (3, 5, 7, 10, 12 or 15)')
     args = parser.parse_args()
@@ -121,7 +122,7 @@ def main():
     print(f'{len(bots)} bots joined {args.url}')
     try:
         if args.drive:
-            drive(args.url, args.pause, {'rounds': args.rounds} if args.rounds else {})
+            drive(args.url, args.drive, args.pause, {'rounds': args.rounds} if args.rounds else {})
         else:
             while True:
                 time.sleep(1)
