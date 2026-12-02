@@ -1,0 +1,59 @@
+/* Big screen (projector) layout. */
+.page-arena .screen { max-width: 1800px; }
+
+.arena-lobby { display: grid; grid-template-columns: 360px 1fr 420px; gap: 20px; align-items: start; }
+.join-panel { text-align: center; }
+.qr { width: 100%; max-width: 300px; background: #fff; padding: 12px; border: 4px solid #ffcc00; box-shadow: 0 0 30px rgba(255, 200, 0, 0.5); }
+.join-url { margin: 12px 0; font-family: var(--font-code); font-size: 20px; font-weight: 700; color: #fff3b0; word-break: break-all; }
+.fighter-cards.big { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.fighter-cards.big .fc-avatar { font-size: 56px; }
+.fighter-cards.big .fc-name { font-size: 15px; }
+.a-modes { margin-top: 18px; }
+
+.arena-hud { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; }
+.a-round { font-family: var(--font-display); font-style: italic; font-size: 46px; letter-spacing: 0.06em; color: transparent; background-image: var(--chrome); -webkit-background-clip: text; background-clip: text; -webkit-text-stroke: 2px #071328; filter: drop-shadow(3px 3px 0 #000); }
+.a-timer { font-size: 110px !important; text-align: center; }
+.a-worth { text-align: right; font-size: 14px; letter-spacing: 0.16em; color: #b8c4e0; }
+.a-worth b { display: block; font-family: var(--font-display); font-size: 46px; letter-spacing: 0.04em; color: #ffd84a; font-weight: 400; text-shadow: 0 0 16px rgba(255, 190, 0, 0.7), 3px 3px 0 #000; }
+
+.arena-fight { display: grid; grid-template-columns: 1fr 420px; gap: 18px; align-items: start; }
+.arena-main { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.arena-side { display: flex; flex-direction: column; gap: 16px; }
+.race.big .lane { height: var(--lane-h, 46px); grid-template-columns: 40px 210px 1fr 90px; }
+.race.big .lane-name { font-size: calc(var(--lane-h, 46px) * 0.4); }
+.race.big .lane-pos { font-size: calc(var(--lane-h, 46px) * 0.5); }
+.race.big .lane-track { height: calc(var(--lane-h, 46px) * 0.55); }
+.race.big .lane-runner { font-size: calc(var(--lane-h, 46px) * 0.75); }
+.race.big .lane-wpm { font-size: calc(var(--lane-h, 46px) * 0.45); }
+.race.big .lane-goal { font-size: calc(var(--lane-h, 46px) * 0.35); }
+.a-code-panel { padding: 12px 16px; }
+.a-code {
+    margin: 0; max-height: 30vh; overflow: hidden; white-space: pre; font-family: var(--font-code); font-size: 18px; line-height: 1.5; color: #cfe0ff;
+    transition: filter 0.4s;
+}
+.a-code.locked { filter: blur(9px); }
+.a-code.blind { color: transparent; text-shadow: none; }
+.a-feed { max-height: 360px; }
+.a-feed .feed-item { padding: 6px 10px; background: rgba(0, 0, 0, 0.35); border-left: 3px solid var(--accent); }
+.a-feed .feed-item.attack { border-left-color: #b07cff; }
+.a-feed .feed-item.finish { border-left-color: var(--ok); }
+.a-feed .feed-item.danger { border-left-color: var(--danger); }
+
+.bets { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-top: 16px; }
+.bet { padding: 10px; text-align: center; background: linear-gradient(180deg, #2a3c68, #0c1430); border: 1px solid #6f8fbf; animation: card-in 400ms cubic-bezier(.2, 1.5, .4, 1) both; }
+.bet .bet-avatar { font-size: 40px; }
+.bet b { display: block; font-family: var(--font-display); font-size: 30px; font-weight: 400; color: #ffd84a; }
+.bet.all-in { background: linear-gradient(180deg, #a01010, #300000); border-color: #ff7070; }
+.bet.all-in b { color: #fff; }
+.bet.waiting { opacity: 0.5; }
+
+.sound-gate {
+    position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: rgba(0, 0, 0, 0.75);
+}
+.sound-gate small { color: var(--muted); }
+.sound-gate .btn { font-size: 34px; }
+
+@media (max-width: 1300px) {
+    .arena-lobby, .arena-fight { grid-template-columns: 1fr; }
+}

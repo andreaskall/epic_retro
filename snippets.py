@@ -1,0 +1,153 @@
+"""Snippet packs: loading, validation and round building.
+
+Packs are JSON files in ``snippets/`` (any ``*.json`` except ``specials.json``)::
+
+    {"id": "classic", "name": "...", "description": "...",
+     "snippets": [{"language": "c", "code": "..."}]}
+
+``specials.json`` holds the special round types (blind, bugfix, regex) that are
+mixed into any pack when special rounds are enabled.
+"""
+import json
+import logging
+import os
+import random
+
+log = logging.getLogger(__name__)
+
+SNIPPET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'snippets')
+SPECIALS_FILE = 'specials.json'
+
+ROUND_TITLES = {
+    'normal': '',
+    'blind': 'BLIND ROUND',
+    'bugfix': 'BUG HUNT',
+    'regex': 'REGEX HELL',
+    'boss': 'FINAL ROUND',
+}
+
+ROUND_HINTS = {
+    'blind': 'Memorize it! The code vanishes a few seconds after FIGHT.',
+    'bugfix': 'One bug hides in this code. Type the FIXED version!',
+    'regex': 'Every backslash counts. Good luck.',
+    'boss': 'Winner takes (almost) everything.',
+}
+
+
+def clean_code(code):
+    """Tabs to spaces, no trailing whitespace and no blank lines."""
+    lines = [line.replace('\t', '    ').rstrip() for line in str(code).replace('\r\n', '\n').split('\n')]
+    return '\n'.join(line for line in lines if line.strip())
+
+
+def difficulty(code):
+    """Longer code with more symbols is harder to type."""
+    symbols = sum(1 for c in code if not c.isalnum() and not c.isspace())
+    return len(code) + 0.5 * symbols
+
+
+def _read_json(path):
+    with open(path, encoding='utf-8') as fh:
+        return json.load(fh)
+
+
+def load_packs(directory=SNIPPET_DIR):
+    packs = {}
+    if not os.path.isdir(directory):
+        return packs
+    for filename in sorted(os.listdir(directory)):
+        if not filename.endswith('.json') or filename == SPECIALS_FILE:
+            continue
+        try:
+            data = _read_json(os.path.join(directory, filename))
+            snippets = [
+                {'language': str(s.get('language', 'code')).lower(), 'code': clean_code(s['code'])}
+                for s in data.get('snippets', []) if s.get('code')
+            ]
+            if not snippets:
+                continue
+            pack_id = str(data.get('id') or filename[:-5])
+            packs[pack_id] = {
+                'id': pack_id,
+                'name': data.get('name', pack_id),
+                'description': data.get('description', ''),
+                'snippets': snippets,
+            }
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            log.warning('Skipping snippet pack %s: %s', filename, exc)
+    return packs
+
+
+def bugfix_is_valid(entry):
+    """Buggy and fixed code must line up line-by-line (same lengths) so the
+    buggy version can be used as ghost text while the fixed one is scored."""
+    code, answer = entry.get('code', ''), entry.get('answer', '')
+    a, b = code.split('\n'), answer.split('\n')
+    return bool(code) and code != answer and len(a) == len(b) and all(len(x) == len(y) for x, y in zip(a, b))
+
+
+def load_specials(directory=SNIPPET_DIR):
+    specials = {'blind': [], 'bugfix': [], 'regex': []}
+    path = os.path.join(directory, SPECIALS_FILE)
+    if not os.path.exists(path):
+        return specials
+    try:
+        data = _read_json(path)
+    except (OSError, ValueError) as exc:
+        log.warning('Could not read %s: %s', path, exc)
+        return specials
+    for kind in specials:
+        for entry in data.get(kind, []):
+            if not entry.get('code'):
+                continue
+            item = {
+                'language': str(entry.get('language', 'code')).lower(),
+                'code': clean_code(entry['code']),
+                'hint': entry.get('hint', ''),
+            }
+            if kind == 'bugfix':
+                item['answer'] = clean_code(entry.get('answer', ''))
+                if not bugfix_is_valid(item):
+                    log.warning('Skipping invalid bugfix snippet: %r', item['code'][:40])
+                    continue
+            specials[kind].append(item)
+    return specials
+
+
+def special_positions(total_rounds):
+    """Round numbers (1-based) that become special rounds."""
+    if total_rounds < 5:
+        return {}
+    positions = {max(2, round(total_rounds * 0.3)): 'blind', round(total_rounds * 0.6): 'bugfix'}
+    if total_rounds >= 6:
+        positions[total_rounds - 1] = 'regex'
+    return positions
+
+
+def build_rounds(pack, total_rounds, specials=None, use_specials=False, rng=random):
+    """Pick one snippet per round with difficulty increasing round by round."""
+    ordered = sorted(pack['snippets'], key=lambda s: difficulty(s['code']))
+    n = len(ordered)
+    rounds = []
+    for i in range(total_rounds):
+        lo = i * n // total_rounds
+        hi = max(lo + 1, (i + 1) * n // total_rounds)
+        bucket = ordered[lo:hi] if lo < n else ordered[-1:]
+        snippet = rng.choice(bucket)
+        rounds.append({'type': 'normal', 'language': snippet['language'], 'code': snippet['code'],
+                       'answer': snippet['code'], 'hint': ''})
+    rounds[-1]['type'] = 'boss'
+
+    if use_specials and specials:
+        for no, kind in special_positions(total_rounds).items():
+            if 1 <= no < total_rounds and specials.get(kind):
+                entry = rng.choice(specials[kind])
+                rounds[no - 1] = {'type': kind, 'language': entry['language'], 'code': entry['code'],
+                                  'answer': entry.get('answer', entry['code']), 'hint': entry.get('hint', '')}
+
+    for no, rnd in enumerate(rounds, start=1):
+        rnd['no'] = no
+        rnd['title'] = ROUND_TITLES[rnd['type']]
+        base_hint = ROUND_HINTS.get(rnd['type'], '')
+        rnd['hint'] = ' '.join(h for h in (base_hint, rnd['hint']) if h)
+    return rounds

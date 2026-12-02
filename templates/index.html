@@ -3,115 +3,191 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Code Typing Speed Championship</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <title>IRON KEYS · The Code Typing Tournament</title>
+    <link rel="icon" href="{{ url_for('favicon') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/arcade.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+    <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/game.js') }}"></script>
 </head>
-<body>
-    <!-- Matrix backdrop canvas (covers full viewport, behind UI) -->
-    <canvas id="matrix-canvas" aria-hidden="true"></canvas>
-    <div class="container">
-        <header>
-            <h1>⚡ Code Typing Speed Championship ⚡</h1>
-            <div id="round-info" class="round-info hidden">
-                Round <span id="current-round">0</span> of <span id="total-rounds">10</span>
-            </div>
-        </header>
+<body class="page-player">
+<div id="shake-root">
 
-        <!-- Join Screen -->
-        <div id="join-screen" class="screen">
-            <div class="join-box">
-                <h2>Join the Game</h2>
-                <input type="text" id="player-name" placeholder="Enter your name" maxlength="20">
-                <button id="join-btn" class="btn btn-primary">Join Game</button>
+    <!-- TITLE / FIGHTER SELECT -->
+    <section id="screen-join" class="screen hidden">
+        <div class="logo">
+            <div class="logo-main">IRON KEYS</div><br>
+            <div class="logo-sub">THE CODE TYPING TOURNAMENT</div>
+        </div>
+        <div class="panel select-panel">
+            <div class="select-head">
+                <h2 class="chrome-title">SELECT YOUR FIGHTER</h2>
+                <div class="press-start blink">PRESS START</div>
+            </div>
+            <div class="select-body">
+                <div id="fighter-grid" class="fighter-grid"></div>
+                <div class="fighter-preview">
+                    <div class="preview-tag">P1</div>
+                    <div id="preview-avatar" class="preview-avatar">🥷</div>
+                    <input id="name-input" type="text" maxlength="20" placeholder="ENTER YOUR NAME" autocomplete="off" spellcheck="false">
+                    <button id="join-btn" class="btn" type="button"><span>FIGHT!</span></button>
+                    <div id="join-error" class="form-error"></div>
+                </div>
             </div>
         </div>
+    </section>
 
-        <!-- Lobby Screen -->
-        <div id="lobby-screen" class="screen hidden">
-            <div class="lobby-box">
-                <h2>Waiting for Game to Start</h2>
-                <p>Welcome, <strong id="welcome-name"></strong>!</p>
-                <div id="player-list" class="player-list"></div>
-                <p class="info-text">Waiting for game master to start the game...</p>
+    <!-- LOBBY -->
+    <section id="screen-lobby" class="screen hidden">
+        <div class="lobby-head">
+            <div class="logo small"><div class="logo-main">IRON KEYS</div><br><div class="logo-sub">THE CODE TYPING TOURNAMENT</div></div>
+            <div class="lobby-title">
+                <h2 class="chrome-title">WAITING FOR CHALLENGERS</h2>
+                <div id="lobby-modes" class="badges"></div>
+            </div>
+            <div id="lobby-me" class="lobby-me"></div>
+        </div>
+        <div class="lobby-grid">
+            <div class="panel">
+                <h3>FIGHTERS <small id="lobby-count"></small></h3>
+                <div id="lobby-fighters" class="fighter-cards"></div>
+            </div>
+            <div class="panel practice-panel">
+                <h3>TRAINING MODE <small>warm up your fingers while you wait</small></h3>
+                <div id="practice-field" class="code-box"></div>
+                <div class="practice-bar">
+                    <span id="practice-stats">Click the code and start typing…</span>
+                    <button id="practice-new" class="btn btn-steel btn-small" type="button"><span>NEW SNIPPET</span></button>
+                </div>
+            </div>
+            <div class="panel">
+                <h3>HALL OF CHAMPIONS</h3>
+                <div id="lobby-hall"></div>
             </div>
         </div>
+    </section>
 
-        <!-- Game Screen -->
-        <div id="game-screen" class="screen hidden">
-            <div class="game-container">
-                <!-- Code Display -->
-                <div class="code-section">
-                    <div class="code-header">
-                        <span id="language-label" class="language-badge">C</span>
-                        <span id="points-label" class="points-badge">Points: 0</span>
+    <!-- FIGHT -->
+    <section id="screen-game" class="screen hidden">
+        <div class="hud">
+            <div class="hud-side left">
+                <div class="hud-portrait" id="hud-me-avatar">🥷</div>
+                <div class="hud-bars">
+                    <div class="hud-name" id="hud-me-name">YOU</div>
+                    <div class="hp" id="hp-me-wrap"><div class="hp-damage" id="hp-me-damage"></div><div class="hp-fill" id="hp-me"></div></div>
+                    <div class="hud-sub"><b id="hud-acc">100%</b> ACCURACY · RACE <b id="hud-pos">-</b></div>
+                </div>
+            </div>
+            <div class="hud-center">
+                <div class="hud-round" id="hud-round">ROUND 1</div>
+                <div class="hud-timer glitchable" id="hud-timer"></div>
+                <div class="hud-worth">WORTH NOW <b id="hud-worth">0</b></div>
+            </div>
+            <div class="hud-side right">
+                <div class="hud-bars">
+                    <div class="hud-name" id="hud-code-name">CODE</div>
+                    <div class="hp right" id="hp-code-wrap"><div class="hp-damage" id="hp-code-damage"></div><div class="hp-fill" id="hp-code"></div></div>
+                    <div class="hud-sub"><b id="hud-left">0</b> CHARS LEFT · ROUND <b id="hud-value">0</b> PTS</div>
+                </div>
+                <div class="hud-portrait code" id="hud-code-icon">{ }</div>
+            </div>
+        </div>
+        <div class="fuse" id="fuse">
+            <div class="fuse-bomb">💣</div>
+            <div class="fuse-track"><div class="fuse-rope" id="fuse-rope"><span class="fuse-spark"></span></div></div>
+        </div>
+
+        <div class="game-body">
+            <aside class="game-left">
+                <div class="gauge" id="gauge"></div>
+                <div class="combo" id="combo">
+                    <div class="combo-count" id="combo-count">0</div>
+                    <div class="combo-label">HITS</div>
+                    <div class="combo-word" id="combo-word"></div>
+                </div>
+                <div class="chip-last hidden" id="chip-last">🐌 YOU'RE IN LAST PLACE!</div>
+            </aside>
+
+            <main class="game-main">
+                <div id="race" class="race"></div>
+                <div class="code-frame locked" id="code-frame">
+                    <div class="code-frame-head">
+                        <span class="lang" id="lang-badge">CODE</span>
+                        <span class="round-type hidden" id="round-type"></span>
+                        <span class="hint" id="round-hint"></span>
                     </div>
-                    <pre id="code-display" class="code-display"></pre>
+                    <div id="typing-field" class="code-box glitchable"></div>
+                    <div class="fx-overlay smoke"><span>💨</span><span>💨</span><span>💨</span></div>
+                    <div class="fx-overlay ice"><span>FROZEN!</span></div>
+                    <div class="fx-overlay haunt"><span>👻</span><span>👻</span><span>👻</span></div>
+                    <div class="done-panel hidden" id="done-panel"></div>
                 </div>
+                <div class="game-actions">
+                    <div class="moves" id="moves"></div>
+                    <button id="submit-btn" class="btn" type="button"><span>FINISH <small>Ctrl+Enter</small></span></button>
+                </div>
+                <div class="ghost-panel hidden" id="ghost-panel"></div>
+            </main>
 
-                <!-- Typing Area -->
-                <div class="typing-section">
-                    <div class="typing-header">
-                        <h3 class="typing-title">Type the code below:</h3>
-                        <!-- Superhero live meter: shows projected points as player types (inline with title) -->
-                        <div id="hero-meter" class="hero-meter">
-                            <div class="hero-avatar">🦸‍♂️</div>
-                            <div class="hero-info">
-                                <div class="meter-wrap">
-                                    <div class="meter-bg">
-                                        <div id="meter-fill" class="meter-fill" style="width:0%"></div>
-                                    </div>
-                                    <div class="meter-text">Projected: <span id="projected-points">0</span> pts</div>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="countdown-timer" class="countdown-timer hidden">
-                            <span id="timer-text">90</span>
-                        </div>
-                    </div>
-                    <textarea id="code-input" class="code-input" placeholder="Start typing..."></textarea>
-                    <div class="button-group">
-                        <button id="submit-btn" class="btn btn-primary">
-                            Submit Code
-                            <span class="shortcut-hint">(Ctrl+Enter)</span>
-                        </button>
-                    </div>
-                    <div id="feedback" class="feedback hidden"></div>
+            <aside class="game-right">
+                <div class="panel mini-panel">
+                    <h3>STANDINGS</h3>
+                    <div id="mini-board" class="lb mini"></div>
+                    <div id="mini-teams"></div>
                 </div>
+            </aside>
+        </div>
+    </section>
 
-                <!-- Leaderboard -->
-                <div class="leaderboard-section">
-                    <h3>🏆 Leaderboard</h3>
-                    <div id="leaderboard" class="leaderboard"></div>
-                </div>
+    <!-- DOUBLE OR NOTHING -->
+    <section id="screen-wager" class="screen hidden">
+        <div id="wager-vs"></div>
+        <div class="panel wager-panel">
+            <h2 class="fire-title wager-title">DOUBLE OR NOTHING</h2>
+            <p class="wager-rules">Bet your points on the <b>FINAL ROUND</b>. You win the bet with <b>≥ 90% accuracy</b> and a <b>top-half finish</b>. Lose it and the stake is gone.</p>
+            <div class="wager-options" id="wager-options"></div>
+            <div class="wager-timer"><div id="wager-timer-fill"></div></div>
+            <div id="wager-status" class="wager-status"></div>
+            <div id="wager-feed" class="feed"></div>
+        </div>
+    </section>
+
+    <!-- ROUND RESULTS -->
+    <section id="screen-results" class="screen hidden">
+        <div class="results-head">
+            <div id="results-title" class="chrome-title results-title">ROUND 1 RESULTS</div>
+            <div id="results-value" class="results-value"></div>
+        </div>
+        <div class="results-grid">
+            <div class="panel">
+                <div id="results-list" class="reveal-list"></div>
+                <div id="results-breakdown"></div>
+            </div>
+            <div class="panel">
+                <h3>STANDINGS</h3>
+                <div id="results-board" class="lb"></div>
+                <div id="results-teams"></div>
             </div>
         </div>
+        <div id="results-footer" class="results-footer"></div>
+    </section>
 
-        <!-- Waiting Screen -->
-        <div id="waiting-screen" class="screen hidden">
-            <div class="waiting-box">
-                <h2>⏳ Round Submitted!</h2>
-                <div id="round-results" class="round-results"></div>
-                <p class="waiting-message">Waiting for game master to start next round...</p>
-
-                <div class="waiting-leaderboard-section">
-                    <h3>🏆 Current Leaderboard</h3>
-                    <div id="waiting-leaderboard" class="leaderboard"></div>
-                </div>
-            </div>
+    <!-- GAME OVER -->
+    <section id="screen-over" class="screen hidden">
+        <div class="over-head">
+            <div class="fire-title over-title" id="over-title">GAME OVER</div>
+            <div class="continue hidden" id="over-continue">CONTINUE? <b id="over-continue-n">9</b></div>
         </div>
-
-        <!-- Game Over Screen -->
-        <div id="gameover-screen" class="screen hidden">
-            <div class="gameover-box">
-                <h2>🎉 Game Over! 🎉</h2>
-                <h3>Final Standings</h3>
-                <div id="final-leaderboard" class="leaderboard"></div>
-                <button id="play-again-btn" class="btn btn-primary">Play Again</button>
-            </div>
+        <div id="over-podium"></div>
+        <div id="over-teams-top"></div>
+        <div class="results-grid">
+            <div class="panel"><h3>TITLES</h3><div id="over-awards"></div></div>
+            <div class="panel"><h3>FINAL STANDINGS</h3><div id="over-board" class="lb"></div></div>
         </div>
-    </div>
-
-    <script src="{{ url_for('static', filename='game.js') }}"></script>
+        <div class="panel over-hall"><h3>HALL OF CHAMPIONS</h3><div id="over-hall"></div></div>
+        <p class="waiting-text blink">WAITING FOR THE GAME MASTER TO START A NEW TOURNAMENT</p>
+    </section>
+</div>
+<div id="conn-banner" class="conn-banner hidden">RECONNECTING…</div>
 </body>
 </html>

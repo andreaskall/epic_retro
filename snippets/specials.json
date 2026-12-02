@@ -1,0 +1,148 @@
+{
+  "blind": [
+    {
+      "language": "python",
+      "code": "def greet(name):\n    return f\"Hi, {name}!\"",
+      "hint": "Memorize it!"
+    },
+    {
+      "language": "javascript",
+      "code": "const add = (a, b) => a + b;\nconsole.log(add(2, 3));",
+      "hint": "Memorize it!"
+    },
+    {
+      "language": "c",
+      "code": "int main(void) {\n    puts(\"Hello, world\");\n    return 0;\n}",
+      "hint": "Classic. Burn it into your brain!"
+    },
+    {
+      "language": "sql",
+      "code": "SELECT name, email FROM users\nWHERE active = 1;",
+      "hint": "Memorize it!"
+    },
+    {
+      "language": "bash",
+      "code": "mkdir -p build && cd build\ncmake .. && make -j4",
+      "hint": "Two lines, you got this!"
+    },
+    {
+      "language": "go",
+      "code": "for i := 0; i < 3; i++ {\n    fmt.Println(\"go!\")\n}",
+      "hint": "Ready, set, memorize!"
+    },
+    {
+      "language": "rust",
+      "code": "fn main() {\n    let x = 42;\n    println!(\"{}\", x);\n}",
+      "hint": "The answer to everything. Remember it!"
+    },
+    {
+      "language": "typescript",
+      "code": "let score: number = 0;\nscore += 10;\nconsole.log(score);",
+      "hint": "Memorize it!"
+    }
+  ],
+  "bugfix": [
+    {
+      "language": "c",
+      "code": "int sum(int *arr, int n) {\n    int total = 0;\n    for (int i = 1; i < n; i++)\n        total += arr[i];\n    return total;\n}",
+      "answer": "int sum(int *arr, int n) {\n    int total = 0;\n    for (int i = 0; i < n; i++)\n        total += arr[i];\n    return total;\n}",
+      "hint": "The first element feels left out"
+    },
+    {
+      "language": "python",
+      "code": "def find_max(nums):\n    best = nums[0]\n    for n in nums:\n        if n < best:\n            best = n\n    return best",
+      "answer": "def find_max(nums):\n    best = nums[0]\n    for n in nums:\n        if n > best:\n            best = n\n    return best",
+      "hint": "Does it really find the biggest one?"
+    },
+    {
+      "language": "javascript",
+      "code": "function fullName(user) {\n    const fname = user.firstName;\n    const lname = user.lastName;\n    return `${fname} ${fname}`;\n}",
+      "answer": "function fullName(user) {\n    const fname = user.firstName;\n    const lname = user.lastName;\n    return `${fname} ${lname}`;\n}",
+      "hint": "Everyone ends up with a very repetitive name"
+    },
+    {
+      "language": "typescript",
+      "code": "function canVote(age: number, citizen: boolean): boolean {\n    if (!citizen) return false;\n    return age <= 18;\n}",
+      "answer": "function canVote(age: number, citizen: boolean): boolean {\n    if (!citizen) return false;\n    return age >= 18;\n}",
+      "hint": "Teenagers can vote, grown-ups cannot. Hmm."
+    },
+    {
+      "language": "go",
+      "code": "func last(items []string) string {\n    if len(items) == 0 {\n        return \"\"\n    }\n    return items[len(items)+1]\n}",
+      "answer": "func last(items []string) string {\n    if len(items) == 0 {\n        return \"\"\n    }\n    return items[len(items)-1]\n}",
+      "hint": "Index out of range, every single time"
+    },
+    {
+      "language": "sql",
+      "code": "SELECT d.name, COUNT(e.id) AS headcount\nFROM departments d\nJOIN employees e ON e.dept_id = e.id\nGROUP BY d.name\nORDER BY headcount DESC;",
+      "answer": "SELECT d.name, COUNT(e.id) AS headcount\nFROM departments d\nJOIN employees e ON e.dept_id = d.id\nGROUP BY d.name\nORDER BY headcount DESC;",
+      "hint": "Someone is joining with themselves"
+    },
+    {
+      "language": "python",
+      "code": "def average(nums):\n    if not nums:\n        return 0\n    return sum(nums) * len(nums)",
+      "answer": "def average(nums):\n    if not nums:\n        return 0\n    return sum(nums) / len(nums)",
+      "hint": "Averages should not grow this fast"
+    },
+    {
+      "language": "c",
+      "code": "void swap(int *a, int *b) {\n    int tmp = *a;\n    *a = *b;\n    *a = tmp;\n}",
+      "answer": "void swap(int *a, int *b) {\n    int tmp = *a;\n    *a = *b;\n    *b = tmp;\n}",
+      "hint": "After the swap, nothing has actually moved"
+    },
+    {
+      "language": "javascript",
+      "code": "function isWeekend(day) {\n    const d = day.slice(0, 3);\n    return d === \"Sat\" && d === \"Sun\";\n}",
+      "answer": "function isWeekend(day) {\n    const d = day.slice(0, 3);\n    return d === \"Sat\" || d === \"Sun\";\n}",
+      "hint": "A day cannot be two days at once"
+    },
+    {
+      "language": "go",
+      "code": "func reverse(s []int) {\n    for i, j := 0, len(s)-1; i < j; i, j = i+1, j+1 {\n        s[i], s[j] = s[j], s[i]\n    }\n}",
+      "answer": "func reverse(s []int) {\n    for i, j := 0, len(s)-1; i < j; i, j = i+1, j-1 {\n        s[i], s[j] = s[j], s[i]\n    }\n}",
+      "hint": "One pointer is running the wrong way"
+    },
+    {
+      "language": "typescript",
+      "code": "function clamp(v: number, lo: number, hi: number): number {\n    return Math.max(lo, Math.max(v, hi));\n}",
+      "answer": "function clamp(v: number, lo: number, hi: number): number {\n    return Math.max(lo, Math.min(v, hi));\n}",
+      "hint": "Everything ends up stuck at the ceiling"
+    },
+    {
+      "language": "c",
+      "code": "size_t my_strlen(const char *s) {\n    size_t n = 0;\n    while (s[n] == '\\0')\n        n++;\n    return n;\n}",
+      "answer": "size_t my_strlen(const char *s) {\n    size_t n = 0;\n    while (s[n] != '\\0')\n        n++;\n    return n;\n}",
+      "hint": "It gives up before it even starts counting"
+    }
+  ],
+  "regex": [
+    {
+      "language": "javascript",
+      "code": "const email = /^[\\w.+-]+@[\\w-]+\\.[\\w.-]+$/;\nconsole.log(email.test(\"dev@retro.io\"));"
+    },
+    {
+      "language": "python",
+      "code": "import re\noctet = r\"(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\"\nipv4 = re.compile(rf\"^{octet}(\\.{octet}){{3}}$\")\nprint(bool(ipv4.match(\"192.168.0.1\")))"
+    },
+    {
+      "language": "javascript",
+      "code": "const semver = /^(\\d+)\\.(\\d+)\\.(\\d+)(?:-([\\w.-]+))?(?:\\+([\\w.-]+))?$/;\nconst [, major, minor, patch] = \"2.10.3-beta.1\".match(semver);"
+    },
+    {
+      "language": "bash",
+      "code": "sed -E 's/([0-9]{4})-([0-9]{2})-([0-9]{2})/\\3.\\2.\\1/g' dates.txt\ngrep -oE '\\b[A-Z]{2,}-[0-9]+\\b' commits.log | sort -u"
+    },
+    {
+      "language": "python",
+      "code": "import re\nDATE = re.compile(r\"^(\\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$\")\nm = DATE.match(\"2026-12-02\")\nyear, month, day = m.groups()"
+    },
+    {
+      "language": "javascript",
+      "code": "const pw = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w\\s]).{12,}$/;\npw.test(\"hunter2\"); // false, nice try"
+    },
+    {
+      "language": "python",
+      "code": "import re\npat = r'^(?P<ip>\\S+) \\S+ \\S+ \\[(?P<ts>[^\\]]+)\\] \"(?P<req>[^\"]*)\"'\nfor m in re.finditer(pat, log, re.M):\n    print(m[\"ip\"], m[\"req\"])"
+    }
+  ]
+}

@@ -1,0 +1,163 @@
+{
+  "id": "polyglot",
+  "name": "Polyglot",
+  "description": "TypeScript, SQL, Bash, YAML, Dockerfile, Go, Rust, JavaScript and more",
+  "snippets": [
+    {
+      "language": "typescript",
+      "code": "type Mood = \"caffeinated\" | \"debugging\" | \"shipping\";\nconst today: Mood = \"debugging\";\nconsole.log(`Status: ${today}`);"
+    },
+    {
+      "language": "typescript",
+      "code": "interface Bug {\n    id: number;\n    severity: \"meh\" | \"ouch\" | \"pager\";\n}\nfunction triage(bugs: Bug[]): Bug[] {\n    return bugs.filter((b) => b.severity === \"pager\");\n}"
+    },
+    {
+      "language": "typescript",
+      "code": "async function retry<T>(url: string, tries = 3): Promise<T> {\n    try {\n        const res = await fetch(url);\n        if (!res.ok) throw new Error(`HTTP ${res.status}`);\n        return (await res.json()) as T;\n    } catch (err) {\n        if (tries <= 1) throw err;\n        await new Promise((r) => setTimeout(r, 500));\n        return retry<T>(url, tries - 1);\n    }\n}"
+    },
+    {
+      "language": "javascript",
+      "code": "const sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nawait sleep(1000); // power nap"
+    },
+    {
+      "language": "javascript",
+      "code": "function debounce(fn, wait = 300) {\n    let timer;\n    return (...args) => {\n        clearTimeout(timer);\n        timer = setTimeout(() => fn(...args), wait);\n    };\n}"
+    },
+    {
+      "language": "javascript",
+      "code": "class Emitter {\n    handlers = {};\n    on(event, fn) {\n        (this.handlers[event] ||= []).push(fn);\n    }\n    emit(event, ...args) {\n        for (const fn of this.handlers[event] || []) fn(...args);\n    }\n}\nconst bus = new Emitter();\nbus.on(\"deploy\", (env) => console.log(`Praying for ${env}`));\nbus.emit(\"deploy\", \"prod\");"
+    },
+    {
+      "language": "sql",
+      "code": "SELECT name, commits FROM developers\nWHERE coffee_cups > 5\nORDER BY commits DESC\nLIMIT 10;"
+    },
+    {
+      "language": "sql",
+      "code": "SELECT d.name, COUNT(b.id) AS bugs_closed\nFROM developers d\nLEFT JOIN bugs b ON b.assignee_id = d.id\nWHERE b.closed_at >= NOW() - INTERVAL '7 days'\nGROUP BY d.name\nHAVING COUNT(b.id) > 3\nORDER BY bugs_closed DESC;"
+    },
+    {
+      "language": "sql",
+      "code": "WITH weekly AS (\n    SELECT date_trunc('week', deployed_at) AS week,\n           COUNT(*) AS deploys,\n           SUM(CASE WHEN rolled_back THEN 1 ELSE 0 END) AS rollbacks\n    FROM deployments\n    GROUP BY 1\n)\nSELECT week, deploys, rollbacks,\n       ROUND(100.0 * rollbacks / deploys, 1) AS oops_pct\nFROM weekly\nORDER BY week DESC;"
+    },
+    {
+      "language": "bash",
+      "code": "for f in logs/*.log; do\n    gzip -9 \"$f\" && echo \"squished $f\"\ndone"
+    },
+    {
+      "language": "bash",
+      "code": "#!/usr/bin/env bash\nset -euo pipefail\nbranch=$(git rev-parse --abbrev-ref HEAD)\nif [[ \"$branch\" == \"main\" ]]; then\n    echo \"Nope. Not pushing to main on a Friday.\" >&2\n    exit 1\nfi\ngit push origin \"$branch\""
+    },
+    {
+      "language": "bash",
+      "code": "URL=\"${1:-http://localhost:8080/health}\"\nfor attempt in $(seq 1 10); do\n    status=$(curl -s -o /dev/null -w \"%{http_code}\" \"$URL\")\n    if [[ \"$status\" == \"200\" ]]; then\n        echo \"Service is up after $attempt tries\"\n        exit 0\n    fi\n    sleep $((attempt * 2))\ndone\necho \"Gave up. Time to check the logs.\" >&2\nexit 1"
+    },
+    {
+      "language": "yaml",
+      "code": "services:\n  cache:\n    image: redis:7-alpine\n    ports:\n      - \"6379:6379\""
+    },
+    {
+      "language": "yaml",
+      "code": "name: CI\non: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: pip install -r requirements.txt\n      - run: pytest -q"
+    },
+    {
+      "language": "yaml",
+      "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: typing-game\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: typing-game\n  template:\n    metadata:\n      labels:\n        app: typing-game\n    spec:\n      containers:\n        - name: web\n          image: ghcr.io/team/typing-game:1.4.2\n          ports:\n            - containerPort: 5000"
+    },
+    {
+      "language": "dockerfile",
+      "code": "FROM nginx:alpine\nCOPY ./dist /usr/share/nginx/html\nEXPOSE 80"
+    },
+    {
+      "language": "dockerfile",
+      "code": "FROM python:3.12-slim\nWORKDIR /app\nCOPY requirements.txt .\nRUN pip install --no-cache-dir -r requirements.txt\nCOPY . .\nEXPOSE 5000\nCMD [\"gunicorn\", \"-b\", \"0.0.0.0:5000\", \"server:app\"]"
+    },
+    {
+      "language": "dockerfile",
+      "code": "# Stage 1: build (where the magic happens)\nFROM golang:1.22-alpine AS build\nWORKDIR /src\nCOPY go.mod go.sum ./\nRUN go mod download\nCOPY . .\nRUN CGO_ENABLED=0 go build -ldflags=\"-s -w\" -o /out/api ./cmd/api\n# Stage 2: ship it (tiny and proud)\nFROM gcr.io/distroless/static:nonroot\nCOPY --from=build /out/api /api\nUSER nonroot:nonroot\nEXPOSE 8080\nENTRYPOINT [\"/api\"]"
+    },
+    {
+      "language": "go",
+      "code": "// Max: the bigger one wins.\nfunc Max(a, b int) int {\n    if a > b {\n        return a\n    }\n    return b\n}"
+    },
+    {
+      "language": "go",
+      "code": "func worker(id int, jobs <-chan int, results chan<- int) {\n    for j := range jobs {\n        fmt.Println(\"worker\", id, \"crunching job\", j)\n        results <- j * 2\n    }\n}"
+    },
+    {
+      "language": "go",
+      "code": "type Cache struct {\n    mu   sync.RWMutex\n    data map[string]string\n}\nfunc (c *Cache) Get(key string) (string, bool) {\n    c.mu.RLock()\n    defer c.mu.RUnlock()\n    v, ok := c.data[key]\n    return v, ok\n}\nfunc (c *Cache) Set(key, value string) {\n    c.mu.Lock()\n    defer c.mu.Unlock()\n    c.data[key] = value\n}"
+    },
+    {
+      "language": "rust",
+      "code": "let total: i32 = (1..=10).filter(|n| n % 2 == 0).sum();\nprintln!(\"{}\", total);"
+    },
+    {
+      "language": "rust",
+      "code": "#[derive(Debug)]\nenum Coffee {\n    Espresso,\n    Latte { shots: u8 },\n}\nfn caffeine(c: &Coffee) -> u8 {\n    match c {\n        Coffee::Espresso => 1,\n        Coffee::Latte { shots } => *shots,\n    }\n}"
+    },
+    {
+      "language": "rust",
+      "code": "use std::collections::HashMap;\nfn word_count(text: &str) -> HashMap<String, usize> {\n    let mut counts = HashMap::new();\n    for word in text.split_whitespace() {\n        let key = word.to_lowercase();\n        *counts.entry(key).or_insert(0) += 1;\n    }\n    counts\n}"
+    },
+    {
+      "language": "python",
+      "code": "squares = [n * n for n in range(10) if n % 2]\nprint(sum(squares))"
+    },
+    {
+      "language": "python",
+      "code": "from functools import cache\n@cache\ndef fib(n: int) -> int:\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\nprint(fib(80))  # instant, thanks cache"
+    },
+    {
+      "language": "python",
+      "code": "from dataclasses import dataclass, field\n@dataclass\nclass Sprint:\n    name: str\n    points: int = 0\n    tickets: list[str] = field(default_factory=list)\n    def add(self, ticket: str, estimate: int) -> None:\n        self.tickets.append(ticket)\n        self.points += estimate\nsprint = Sprint(\"Retro Rumble\")\nsprint.add(\"Fix the flaky test\", 13)\nprint(sprint.tickets)"
+    },
+    {
+      "language": "csharp",
+      "code": "var names = new List<string> { \"Ada\", \"Linus\", \"Grace\" };\nnames.ForEach(Console.WriteLine);"
+    },
+    {
+      "language": "csharp",
+      "code": "public record Ticket(int Id, string Title, int Points);\nvar big = tickets\n    .Where(t => t.Points >= 8)\n    .OrderByDescending(t => t.Points)\n    .Select(t => $\"#{t.Id} {t.Title}\");"
+    },
+    {
+      "language": "csharp",
+      "code": "public static class Retry\n{\n    public static async Task<T> RunAsync<T>(Func<Task<T>> action)\n    {\n        for (var attempt = 1; ; attempt++)\n        {\n            try { return await action(); }\n            catch (Exception) when (attempt < 3)\n            {\n                await Task.Delay(500 * attempt);\n            }\n        }\n    }\n}"
+    },
+    {
+      "language": "json",
+      "code": "{\n  \"name\": \"retro-racer\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"license\": \"MIT\"\n}"
+    },
+    {
+      "language": "json",
+      "code": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"strict\": true,\n    \"outDir\": \"dist\"\n  },\n  \"include\": [\"src\"]\n}"
+    },
+    {
+      "language": "json",
+      "code": "{\n  \"name\": \"speed-typer\",\n  \"version\": \"2.3.1\",\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"tsc && vite build\",\n    \"test\": \"vitest run\"\n  },\n  \"dependencies\": {\n    \"socket.io-client\": \"^4.7.5\"\n  },\n  \"devDependencies\": {\n    \"typescript\": \"^5.4.0\",\n    \"vite\": \"^5.2.0\"\n  }\n}"
+    },
+    {
+      "language": "css",
+      "code": ".btn:hover {\n  transform: scale(1.05);\n  cursor: pointer;\n}"
+    },
+    {
+      "language": "css",
+      "code": ".terminal {\n  background: #0b0f14;\n  color: #33ff66;\n  font-family: \"Fira Code\", monospace;\n  box-shadow: 0 0 12px rgba(51, 255, 102, 0.4);\n}"
+    },
+    {
+      "language": "css",
+      "code": ".scoreboard {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));\n  gap: 1rem;\n  background: #120024;\n}\n.scoreboard .player.winner {\n  color: #ff2bd6;\n  animation: pulse 1s ease-in-out infinite;\n}\n@keyframes pulse {\n  50% { text-shadow: 0 0 16px #ff2bd6; }\n}"
+    },
+    {
+      "language": "html",
+      "code": "<button id=\"start\" class=\"btn\" disabled>\n  Start Race <span id=\"timer\">3</span>\n</button>"
+    },
+    {
+      "language": "html",
+      "code": "<form action=\"/join\" method=\"post\">\n  <label for=\"nick\">Nickname</label>\n  <input id=\"nick\" name=\"nick\" maxlength=\"16\" required>\n  <button type=\"submit\">Join lobby</button>\n</form>"
+    },
+    {
+      "language": "html",
+      "code": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n  <title>Code Racer</title>\n  <link rel=\"stylesheet\" href=\"/static/style.css\">\n</head>\n<body>\n  <main id=\"app\">\n    <h1>Type fast, break nothing</h1>\n    <textarea id=\"input\" spellcheck=\"false\"></textarea>\n  </main>\n  <script src=\"/static/game.js\" defer></script>\n</body>\n</html>"
+    }
+  ]
+}

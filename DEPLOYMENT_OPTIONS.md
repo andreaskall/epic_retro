@@ -1,23 +1,26 @@
-# Alternative deployment options that might be easier:
+# Deployment options
 
-## Railway.app (Very Easy)
-# 1. Push code to GitHub
-# 2. Go to railway.app
-# 3. Connect GitHub repo
-# 4. Deploy automatically
-# Start command: python server.py
-# Port: 5000
+Any host that runs a long-lived Python process with WebSockets works. Note that `/master` has no password, so avoid exposing the game publicly for longer than the event. Set these environment variables:
 
-## Render.com (Also Easy)
-# 1. Push code to GitHub
-# 2. Go to render.com
-# 3. Create new Web Service
-# 4. Connect GitHub repo
-# Build command: pip install -r requirements.txt
-# Start command: python server.py
-# Port: 5000
+- `PUBLIC_URL`: the public address, so the QR code on the big screen points to the right place.
+- `FLASK_ENV=production`
 
-## Heroku (Classic option)
-# 1. Create Procfile: web: python server.py
-# 2. heroku create your-app-name
-# 3. git push heroku main
+The game keeps its state in memory and in `DATA_DIR`. Run a **single instance** (no horizontal scaling).
+
+## Railway.app
+1. Push the code to GitHub and create a project from the repo.
+2. Start command: `python server.py`; Railway provides `PORT`.
+
+## Render.com
+1. Create a new Web Service from the repo.
+2. Build command: `pip install -r requirements.txt`. Start command: `python server.py`.
+
+## Docker / Azure Container Apps / Web App for Containers
+```bash
+docker build -t iron-keys .
+docker run -p 5000:5000 -e PUBLIC_URL=https://keys.example.com iron-keys
+```
+Mount a volume on `/app/data` to keep the Hall of Champions between restarts.
+
+## Heroku
+`Procfile` already contains `web: python server.py`.

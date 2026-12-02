@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRON KEYS · Arena</title>
+    <link rel="icon" href="{{ url_for('favicon') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/arcade.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/game.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/arena.css') }}">
+    <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+    <script type="module" src="{{ url_for('static', filename='js/arena.js') }}"></script>
+</head>
+<body class="page-arena">
+<div id="shake-root">
+
+    <section id="a-lobby" class="screen">
+        <div class="logo">
+            <div class="logo-main">IRON KEYS</div><br>
+            <div class="logo-sub">THE CODE TYPING TOURNAMENT</div>
+        </div>
+        <div class="arena-lobby">
+            <div class="panel join-panel">
+                <h3>JOIN THE FIGHT</h3>
+                <img id="a-qr" class="qr" src="{{ url_for('qr_svg') }}" alt="QR code to join">
+                <div id="a-url" class="join-url"></div>
+                <div class="press-start blink">SCAN · TYPE · FIGHT</div>
+            </div>
+            <div class="panel">
+                <h3>FIGHTERS <small id="a-count"></small></h3>
+                <div id="a-fighters" class="fighter-cards big"></div>
+                <div id="a-modes" class="badges a-modes"></div>
+            </div>
+            <div class="panel">
+                <h3>HALL OF CHAMPIONS</h3>
+                <div id="a-hall"></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="a-fight" class="screen hidden">
+        <div class="arena-hud">
+            <div class="a-round" id="a-round">ROUND 1</div>
+            <div class="a-timer hud-timer glitchable" id="a-timer"></div>
+            <div class="a-worth">WINNER GETS UP TO <b id="a-worth">0</b></div>
+        </div>
+        <div class="fuse" id="a-fuse">
+            <div class="fuse-bomb">💣</div>
+            <div class="fuse-track"><div class="fuse-rope" id="a-fuse-rope"><span class="fuse-spark"></span></div></div>
+        </div>
+        <div class="arena-fight">
+            <div class="arena-main">
+                <div class="panel"><div id="a-race" class="race big"></div></div>
+                <div class="panel a-code-panel" id="a-code-panel">
+                    <div class="code-frame-head">
+                        <span class="lang" id="a-lang">CODE</span>
+                        <span class="round-type hidden" id="a-type"></span>
+                        <span class="hint" id="a-hint"></span>
+                    </div>
+                    <pre id="a-code" class="a-code glitchable"></pre>
+                </div>
+            </div>
+            <div class="arena-side">
+                <div class="panel"><h3>STANDINGS</h3><div id="a-board" class="lb"></div><div id="a-teams"></div></div>
+                <div class="panel"><h3>LIVE FEED</h3><div id="a-feed" class="feed a-feed"></div></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="a-wager" class="screen hidden">
+        <div id="a-vs"></div>
+        <div class="panel wager-panel">
+            <h2 class="fire-title wager-title">DOUBLE OR NOTHING</h2>
+            <p class="wager-rules">Fighters are betting their points on the FINAL ROUND. ≥ 90% accuracy and a top-half finish doubles the stake. Anything less and it is gone.</p>
+            <div class="wager-timer"><div id="a-wager-fill"></div></div>
+            <div id="a-bets" class="bets"></div>
+        </div>
+    </section>
+
+    <section id="a-results" class="screen hidden">
+        <div class="results-head">
+            <div id="a-results-title" class="chrome-title results-title">ROUND 1 RESULTS</div>
+            <div id="a-results-value" class="results-value"></div>
+        </div>
+        <div class="results-grid">
+            <div class="panel"><div id="a-results-list" class="reveal-list"></div></div>
+            <div class="panel"><h3>STANDINGS</h3><div id="a-results-board" class="lb"></div><div id="a-results-teams"></div></div>
+        </div>
+        <div id="a-results-footer" class="results-footer"></div>
+    </section>
+
+    <section id="a-over" class="screen hidden">
+        <div class="over-head"><div class="fire-title over-title">CHAMPION</div></div>
+        <div id="a-podium"></div>
+        <div id="a-over-teams"></div>
+        <div class="results-grid">
+            <div class="panel"><h3>TITLES</h3><div id="a-awards"></div></div>
+            <div class="panel"><h3>FINAL STANDINGS</h3><div id="a-over-board" class="lb"></div></div>
+        </div>
+        <div class="panel over-hall"><h3>HALL OF CHAMPIONS</h3><div id="a-over-hall"></div></div>
+    </section>
+</div>
+<div id="sound-gate" class="sound-gate">
+    <button type="button" class="btn" id="sound-gate-btn"><span>🔊 CLICK TO START THE ARENA</span></button>
+    <small>Browsers need one click before they allow sound.</small>
+</div>
+<div id="conn-banner" class="conn-banner hidden">RECONNECTING…</div>
+</body>
+</html>
