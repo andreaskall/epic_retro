@@ -16,6 +16,7 @@ import qrcode
 import qrcode.image.svg
 from flask import Flask, Response, render_template, request
 from flask_socketio import SocketIO, join_room
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 from game_engine import Game
 
@@ -28,6 +29,8 @@ logging.getLogger('werkzeug').setLevel(logging.WARNING)
 log = logging.getLogger('iron_keys')
 
 app = Flask(__name__)
+# Railway/Render/Heroku terminate TLS in a proxy; trust its X-Forwarded-* headers so URLs become https.
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
 app.config['SECRET_KEY'] = os.getenv('SECRET_KEY') or secrets.token_hex(32)
 app.config['TEMPLATES_AUTO_RELOAD'] = not PRODUCTION
 socketio = SocketIO(app, cors_allowed_origins=os.getenv('CORS_ORIGINS', '*'),
@@ -52,10 +55,18 @@ def lan_ip():
         return '127.0.0.1'
 
 
+def configured_public_url():
+    """PUBLIC_URL with a scheme, so phones open it instead of searching for it."""
+    url = os.getenv('PUBLIC_URL', '').strip().rstrip('/')
+    if url and '://' not in url:
+        url = 'https://' + url
+    return url
+
+
 def public_url():
-    configured = os.getenv('PUBLIC_URL')
+    configured = configured_public_url()
     if configured:
-        return configured.rstrip('/') + '/'
+        return configured + '/'
     url = urlparse(request.host_url)
     host = url.hostname or 'localhost'
     if host in ('localhost', '127.0.0.1', '::1', '0.0.0.0'):
@@ -258,7 +269,7 @@ def on_kick(data=None):
 
 if __name__ == '__main__':
     port = int(os.getenv('PORT', '5000'))
-    base = os.getenv('PUBLIC_URL', f'http://{lan_ip()}:{port}').rstrip('/')
+    base = configured_public_url() or f'http://{lan_ip()}:{port}'
     print('\n  IRON KEYS - The Code Typing Tournament')
     print(f'  Fighters join:  {base}/')
     print(f'  Big screen:     {base}/arena')

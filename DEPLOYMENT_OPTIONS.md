@@ -3,7 +3,7 @@
 Any host that runs a long-lived Python process with WebSockets works. Set these environment variables:
 
 - `MASTER_KEY`: the password for `/master?key=…`. Without it a random key is generated and you have to find it in the server log.
-- `PUBLIC_URL`: the public address, so the QR code on the big screen points to the right place.
+- `PUBLIC_URL` (optional): the public address for the QR code on the big screen. `https://` is added if you leave it out. Without it, the address is taken from the proxy headers.
 - `FLASK_ENV=production`
 
 The game keeps its state in memory and in `DATA_DIR`. Run a **single instance** (no horizontal scaling).
