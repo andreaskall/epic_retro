@@ -92,6 +92,8 @@ def test_rounds_get_longer_and_last_is_boss():
 def test_real_packs_and_special_rounds_are_valid():
     packs, specials = snippet_lib.load_packs(), snippet_lib.load_specials()
     assert {'classic', 'polyglot'} <= set(packs)
+    for private in set(packs) - {'classic', 'polyglot'}:  # git-ignored team packs, if present
+        assert all(s['code'] for s in packs[private]['snippets'])
     assert all(specials[k] for k in ('blind', 'bugfix', 'regex'))
     assert all(snippet_lib.bugfix_is_valid(b) for b in specials['bugfix'])
     rounds = snippet_lib.build_rounds(packs['classic'], 10, specials, use_specials=True, rng=random.Random(2))
@@ -105,6 +107,16 @@ def test_numeric_settings_survive_json_round_trip(setup):
     assert game.update_settings({'growth': '2'}) is None and game.settings['growth'] == 2.0
     assert game.update_settings({'time_limit': 'auto'}) is None and game.settings['time_limit'] == 'auto'
     assert game.update_settings({'growth': '7'}) == 'Invalid value for growth'
+
+
+def test_author_credit_reaches_the_round(setup):
+    game, clock, _ = setup
+    game.packs = {'test': dict(PACK, snippets=[dict(s, author='Fredrik Andersson') for s in PACK['snippets']])}
+    join(game, 'Ann')
+    game.start_game()
+    assert game.snapshot()['round']['author'] == 'Fredrik Andersson'
+    res = play_round(game, clock, {'sid-Ann': (5, answer(game))})
+    assert res['author'] == 'Fredrik Andersson'
 
 
 def test_names_are_unique_and_cleaned(setup):

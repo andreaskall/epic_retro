@@ -12,6 +12,7 @@ The game keeps its state in memory and in `DATA_DIR`. Run a **single instance** 
 1. Push the code to GitHub and create a project from the repo.
 2. Start command: `python server.py`; Railway provides `PORT`.
 3. Under **Variables**, add `MASTER_KEY` (and `PUBLIC_URL` with your Railway domain), then open `https://<domain>/master?key=<MASTER_KEY>`.
+4. Optional: add `PRIVATE_SNIPPETS_JSON` with a private snippet pack. The git-ignored `snippets/private/` folder is not deployed; see the README.
 
 ## Render.com
 1. Create a new Web Service from the repo.

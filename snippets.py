@@ -3,10 +3,14 @@
 Packs are JSON files in ``snippets/`` (any ``*.json`` except ``specials.json``)::
 
     {"id": "classic", "name": "...", "description": "...",
-     "snippets": [{"language": "c", "code": "..."}]}
+     "snippets": [{"language": "c", "code": "...", "author": "optional credit"}]}
 
 ``specials.json`` holds the special round types (blind, bugfix, regex) that are
 mixed into any pack when special rounds are enabled.
+
+Packs in ``snippets/private/`` (git-ignored), in ``$PRIVATE_SNIPPETS_DIR`` and in
+``$PRIVATE_SNIPPETS_JSON`` (the pack JSON itself, e.g. a Railway variable) are loaded too,
+for company code that must never end up in a public repository.
 """
 import json
 import logging
@@ -17,6 +21,7 @@ log = logging.getLogger(__name__)
 
 SNIPPET_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'snippets')
 SPECIALS_FILE = 'specials.json'
+PRIVATE_DIR = os.path.join(SNIPPET_DIR, 'private')
 
 ROUND_TITLES = {
     'normal': '',
@@ -51,31 +56,55 @@ def _read_json(path):
         return json.load(fh)
 
 
-def load_packs(directory=SNIPPET_DIR):
+def pack_dirs():
+    dirs = [SNIPPET_DIR, PRIVATE_DIR]
+    if os.getenv('PRIVATE_SNIPPETS_DIR'):
+        dirs.append(os.getenv('PRIVATE_SNIPPETS_DIR'))
+    return dirs
+
+
+def load_packs(directories=None):
     packs = {}
-    if not os.path.isdir(directory):
-        return packs
+    for directory in directories or pack_dirs():
+        if os.path.isdir(directory):
+            packs.update(_load_pack_dir(directory))
+    if directories is None and os.getenv('PRIVATE_SNIPPETS_JSON'):
+        try:
+            data = json.loads(os.environ['PRIVATE_SNIPPETS_JSON'])
+            for item in data if isinstance(data, list) else [data]:
+                pack = _parse_pack(item, 'private')
+                if pack:
+                    packs[pack['id']] = pack
+        except (ValueError, KeyError, TypeError) as exc:
+            log.warning('Skipping PRIVATE_SNIPPETS_JSON: %s', exc)
+    return packs
+
+
+def _load_pack_dir(directory):
+    packs = {}
     for filename in sorted(os.listdir(directory)):
         if not filename.endswith('.json') or filename == SPECIALS_FILE:
             continue
         try:
-            data = _read_json(os.path.join(directory, filename))
-            snippets = [
-                {'language': str(s.get('language', 'code')).lower(), 'code': clean_code(s['code'])}
-                for s in data.get('snippets', []) if s.get('code')
-            ]
-            if not snippets:
-                continue
-            pack_id = str(data.get('id') or filename[:-5])
-            packs[pack_id] = {
-                'id': pack_id,
-                'name': data.get('name', pack_id),
-                'description': data.get('description', ''),
-                'snippets': snippets,
-            }
+            pack = _parse_pack(_read_json(os.path.join(directory, filename)), filename[:-5])
+            if pack:
+                packs[pack['id']] = pack
         except (OSError, ValueError, KeyError, TypeError) as exc:
             log.warning('Skipping snippet pack %s: %s', filename, exc)
     return packs
+
+
+def _parse_pack(data, default_id):
+    snippets = [
+        {'language': str(s.get('language', 'code')).lower(), 'code': clean_code(s['code']),
+         'author': str(s.get('author', ''))}
+        for s in data.get('snippets', []) if s.get('code')
+    ]
+    if not snippets:
+        return None
+    pack_id = str(data.get('id') or default_id)
+    return {'id': pack_id, 'name': data.get('name', pack_id), 'description': data.get('description', ''),
+            'snippets': snippets}
 
 
 def bugfix_is_valid(entry):
@@ -135,7 +164,7 @@ def build_rounds(pack, total_rounds, specials=None, use_specials=False, rng=rand
         bucket = ordered[lo:hi] if lo < n else ordered[-1:]
         snippet = rng.choice(bucket)
         rounds.append({'type': 'normal', 'language': snippet['language'], 'code': snippet['code'],
-                       'answer': snippet['code'], 'hint': ''})
+                       'answer': snippet['code'], 'hint': '', 'author': snippet.get('author', '')})
     rounds[-1]['type'] = 'boss'
 
     if use_specials and specials:
@@ -143,7 +172,8 @@ def build_rounds(pack, total_rounds, specials=None, use_specials=False, rng=rand
             if 1 <= no < total_rounds and specials.get(kind):
                 entry = rng.choice(specials[kind])
                 rounds[no - 1] = {'type': kind, 'language': entry['language'], 'code': entry['code'],
-                                  'answer': entry.get('answer', entry['code']), 'hint': entry.get('hint', '')}
+                                  'answer': entry.get('answer', entry['code']), 'hint': entry.get('hint', ''),
+                                  'author': ''}
 
     for no, rnd in enumerate(rounds, start=1):
         rnd['no'] = no

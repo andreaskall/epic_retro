@@ -154,6 +154,11 @@
 }
 .round-type { background: linear-gradient(180deg, #c01010, #4a0000); border-color: #ff9a9a; }
 .hint { font-size: 13px; color: #ffd0a0; font-weight: 600; }
+.author {
+    padding: 2px 12px; transform: skewX(-12deg); white-space: nowrap;
+    font-family: var(--font-display); font-style: italic; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #2a1600; background: var(--gold); border: 1px solid #fff3b0; box-shadow: 0 0 12px rgba(255, 200, 0, 0.45);
+}
 .code-frame .code-box { min-height: 200px; max-height: 46vh; transition: filter 0.4s; }
 .code-frame.locked .code-box { filter: blur(9px) brightness(0.6); }
 

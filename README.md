@@ -58,7 +58,7 @@ Indentation, trailing spaces and blank lines are never scored. **Enter** auto-in
   - 🙈 Blind: the code vanishes a few seconds after FIGHT.
   - 🐛 Bug hunt: type the fixed version.
   - Regex hell.
-- **Snippet packs:** *Classic C & Python* or *Polyglot*. Snippets are drawn with difficulty increasing by length.
+- **Snippet packs:** *Classic C & Python*, *Polyglot*, or your own private packs (see below). Snippets are drawn with difficulty increasing by length.
 
 ## Everything that makes it stressful
 
@@ -83,7 +83,7 @@ Drop a JSON file into `snippets/`:
   "name": "Our Team",
   "description": "Code from our own repos",
   "snippets": [
-    {"language": "typescript", "code": "export const answer = 42;"}
+    {"language": "typescript", "code": "export const answer = 42;", "author": "Ada Lovelace"}
   ]
 }
 ```
@@ -92,6 +92,20 @@ Rules:
 - Use ASCII only and 4-space indentation.
 - No blank lines; they are stripped automatically.
 - Aim for 50–400 characters per snippet.
+
+`author` is optional. When it is set, the round shows a "✍️ AUTHOR" credit on the player screen and the big screen.
+
+### Private packs (company code)
+
+This repository is public, so never commit code from internal repos. Put such packs in `snippets/private/` instead. That folder is git-ignored and loaded automatically.
+
+When you deploy from GitHub (e.g. Railway), the private folder is not included. Paste the pack into the `PRIVATE_SNIPPETS_JSON` variable instead. To print it as a single line:
+
+```bash
+python -c "import json; print(json.dumps(json.load(open('snippets/private/mower-g5.json')), separators=(',', ':')))"
+```
+
+`PRIVATE_SNIPPETS_DIR` can also point at a mounted folder with pack files.
 
 Special rounds live in `snippets/specials.json`. In bug-fix entries, `code` (buggy) and `answer` (fixed) must have identical line lengths.
 
@@ -102,6 +116,8 @@ Special rounds live in `snippets/specials.json`. In bug-fix entries, `code` (bug
 | `PORT` | `5000` | HTTP port |
 | `MASTER_KEY` | random | Key for `/master` (set it in your host's variables, e.g. Railway) |
 | `PUBLIC_URL` | auto (LAN IP) | URL shown in the QR code, e.g. when behind a proxy |
+| `PRIVATE_SNIPPETS_JSON` | – | A private snippet pack as JSON (one pack or a list of packs) |
+| `PRIVATE_SNIPPETS_DIR` | – | Extra folder with private pack files |
 | `DATA_DIR` | `./data` | Saved game state and Hall of Champions. The game survives a server restart, and fighters reconnect automatically. |
 | `SECRET_KEY` | random | Flask secret |
 | `SOCKETIO_DEBUG` | off | Verbose Socket.IO logging |

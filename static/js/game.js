@@ -319,6 +319,8 @@ function enterRound(round, { resume = false, typed = '', submitted = false } = {
     typeBadge.textContent = round.title || '';
     typeBadge.classList.toggle('hidden', !round.title);
     $('#round-hint').textContent = round.hint || '';
+    $('#round-author').textContent = round.author ? `✍️ ${round.author}` : '';
+    $('#round-author').classList.toggle('hidden', !round.author);
     if (S.me) {
         $('#hud-me-avatar').textContent = S.me.avatar;
         $('#hud-me-name').textContent = S.me.name;
@@ -855,7 +857,7 @@ async function showResults(d, { instant = false } = {}) {
     show('results');
     const me = S.me ? S.me.pid : null;
     $('#results-title').textContent = d.is_final ? 'FINAL ROUND RESULTS' : `ROUND ${d.round} RESULTS`;
-    $('#results-value').textContent = `${d.title ? `${d.title} · ` : ''}${fmt(d.value)} PTS ON THE LINE`;
+    $('#results-value').textContent = `${d.title ? `${d.title} · ` : ''}${fmt(d.value)} PTS ON THE LINE${d.author ? ` · CODE BY ${d.author.toUpperCase()}` : ''}`;
     $('#results-breakdown').innerHTML = '';
     $('#results-board').innerHTML = '';
     $('#results-teams').innerHTML = '';

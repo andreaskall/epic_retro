@@ -127,6 +127,8 @@ function enterRound(round, resume = false) {
     $('#a-type').textContent = round.title || '';
     $('#a-type').classList.toggle('hidden', !round.title);
     $('#a-hint').textContent = round.hint || '';
+    $('#a-author').textContent = round.author ? `✍️ ${round.author}` : '';
+    $('#a-author').classList.toggle('hidden', !round.author);
     $('#a-fuse').classList.toggle('off', !round.ends_at);
     $('#a-timer').textContent = round.limit ? Math.ceil(round.limit) : '∞';
     $('#a-timer').classList.remove('warn', 'crit');
@@ -355,7 +357,7 @@ async function showResults(d, instant = false) {
     const token = ++A.revealToken;
     show('results');
     $('#a-results-title').textContent = d.is_final ? 'FINAL ROUND RESULTS' : `ROUND ${d.round} RESULTS`;
-    $('#a-results-value').textContent = `${d.title ? `${d.title} · ` : ''}${fmt(d.value)} PTS ON THE LINE`;
+    $('#a-results-value').textContent = `${d.title ? `${d.title} · ` : ''}${fmt(d.value)} PTS ON THE LINE${d.author ? ` · CODE BY ${d.author.toUpperCase()}` : ''}`;
     $('#a-results-board').innerHTML = '';
     $('#a-results-teams').innerHTML = '';
     $('#a-results-footer').innerHTML = '';

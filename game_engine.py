@@ -230,7 +230,8 @@ class Game:
             return None
         rnd, d = self.round, self.round['def']
         return {'no': d['no'], 'type': d['type'], 'title': d['title'], 'language': d['language'],
-                'code': d['code'], 'answer': d['answer'], 'hint': d['hint'], 'value': rnd['value'],
+                'code': d['code'], 'answer': d['answer'], 'hint': d['hint'], 'author': d.get('author', ''),
+                'value': rnd['value'],
                 'limit': rnd['limit'], 'starts_at': rnd['starts_at'], 'ends_at': rnd['ends_at'],
                 'sd_ends_at': rnd['sd_ends_at'], 'blind_hide_at': rnd['blind_hide_at'],
                 'is_final': rnd['is_final'], 'total_rounds': len(self.rounds),
@@ -795,6 +796,7 @@ class Game:
         rnd['close_at'] = None
         self.last_results = {
             'round': self.round_no, 'title': rnd['def']['title'], 'type': rnd['def']['type'],
+            'author': rnd['def'].get('author', ''),
             'value': rnd['value'], 'is_final': rnd['is_final'], 'total_rounds': len(self.rounds),
             'results': results, 'leaderboard': self.leaderboard(), 'teams': self.team_board(),
             'eliminated': eliminated, 'powerup': awarded, 'server_now': now,
