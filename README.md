@@ -99,11 +99,13 @@ Rules:
 
 This repository is public, so never commit code from internal repos. Put such packs in `snippets/private/` instead. That folder is git-ignored and loaded automatically.
 
-When you deploy from GitHub (e.g. Railway), the private folder is not included. Paste the pack into the `PRIVATE_SNIPPETS_JSON` variable instead. To print it as a single line:
+When you deploy from GitHub (e.g. Railway), the private folder is not included. Put the pack in the `PRIVATE_SNIPPETS_B64` variable instead. Generate the value with:
 
 ```bash
-python -c "import json; print(json.dumps(json.load(open('snippets/private/mower-g5.json')), separators=(',', ':')))"
+python tools/encode_pack.py snippets/private/mower-g5.json
 ```
+
+The value is a single gzip+base64 line, so the variable editor cannot mangle it. Raw JSON in `PRIVATE_SNIPPETS_JSON` also works, but editors can break its `\n` and `#` characters. The server log prints `Snippet packs: …` at startup, so you can check that the pack was loaded.
 
 `PRIVATE_SNIPPETS_DIR` can also point at a mounted folder with pack files.
 
@@ -116,7 +118,8 @@ Special rounds live in `snippets/specials.json`. In bug-fix entries, `code` (bug
 | `PORT` | `5000` | HTTP port |
 | `MASTER_KEY` | random | Key for `/master` (set it in your host's variables, e.g. Railway) |
 | `PUBLIC_URL` | auto (LAN IP) | URL shown in the QR code, e.g. when behind a proxy |
-| `PRIVATE_SNIPPETS_JSON` | – | A private snippet pack as JSON (one pack or a list of packs) |
+| `PRIVATE_SNIPPETS_B64` | – | A private snippet pack, gzip+base64 (from `tools/encode_pack.py`) |
+| `PRIVATE_SNIPPETS_JSON` | – | A private snippet pack as raw JSON (one pack or a list of packs) |
 | `PRIVATE_SNIPPETS_DIR` | – | Extra folder with private pack files |
 | `DATA_DIR` | `./data` | Saved game state and Hall of Champions. The game survives a server restart, and fighters reconnect automatically. |
 | `SECRET_KEY` | random | Flask secret |

@@ -271,6 +271,7 @@ if __name__ == '__main__':
     port = int(os.getenv('PORT', '5000'))
     base = configured_public_url() or f'http://{lan_ip()}:{port}'
     print('\n  IRON KEYS - The Code Typing Tournament')
+    print('  Snippet packs:  ' + ', '.join(f"{p['name']} ({len(p['snippets'])})" for p in game.packs.values()))
     print(f'  Fighters join:  {base}/')
     print(f'  Big screen:     {base}/arena')
     print(f'  Game master:    {base}/master?key={MASTER_KEY}\n')

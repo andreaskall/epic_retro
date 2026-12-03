@@ -9,9 +9,12 @@ Packs are JSON files in ``snippets/`` (any ``*.json`` except ``specials.json``):
 mixed into any pack when special rounds are enabled.
 
 Packs in ``snippets/private/`` (git-ignored), in ``$PRIVATE_SNIPPETS_DIR`` and in
-``$PRIVATE_SNIPPETS_JSON`` (the pack JSON itself, e.g. a Railway variable) are loaded too,
+``$PRIVATE_SNIPPETS_B64`` (gzip+base64 of the pack, safest for Railway variables) or
+``$PRIVATE_SNIPPETS_JSON`` (the pack JSON itself) are loaded too,
 for company code that must never end up in a public repository.
 """
+import base64
+import gzip
 import json
 import logging
 import os
@@ -68,16 +71,33 @@ def load_packs(directories=None):
     for directory in directories or pack_dirs():
         if os.path.isdir(directory):
             packs.update(_load_pack_dir(directory))
-    if directories is None and os.getenv('PRIVATE_SNIPPETS_JSON'):
-        try:
-            data = json.loads(os.environ['PRIVATE_SNIPPETS_JSON'])
-            for item in data if isinstance(data, list) else [data]:
-                pack = _parse_pack(item, 'private')
-                if pack:
+    if directories is None:
+        for var in ('PRIVATE_SNIPPETS_B64', 'PRIVATE_SNIPPETS_JSON'):
+            raw = os.getenv(var, '').strip()
+            if not raw:
+                continue
+            try:
+                for pack in _packs_from_env(var, raw):
                     packs[pack['id']] = pack
-        except (ValueError, KeyError, TypeError) as exc:
-            log.warning('Skipping PRIVATE_SNIPPETS_JSON: %s', exc)
+                    log.info('Loaded snippet pack "%s" (%d snippets) from %s',
+                             pack['name'], len(pack['snippets']), var)
+            except (ValueError, KeyError, TypeError, OSError) as exc:
+                log.warning('Could not read %s (%d chars): %s', var, len(raw), exc)
     return packs
+
+
+def _packs_from_env(var, raw):
+    if var == 'PRIVATE_SNIPPETS_B64':
+        blob = base64.b64decode(''.join(raw.split()))
+        if blob[:2] == b'\x1f\x8b':
+            blob = gzip.decompress(blob)
+        raw = blob.decode('utf-8')
+    # strict=False accepts real newlines inside strings, which some variable editors produce from \n.
+    data = json.loads(raw, strict=False)
+    for item in data if isinstance(data, list) else [data]:
+        pack = _parse_pack(item, 'private')
+        if pack:
+            yield pack
 
 
 def _load_pack_dir(directory):
